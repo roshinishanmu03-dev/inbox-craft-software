@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Inbox Craft
 
-## Getting Started
+Multi-tenant B2B company mail automation SaaS built with Next.js (App Router), TypeScript, PostgreSQL, Prisma, Tailwind CSS, Zod, Argon2, and Resend.
 
-First, run the development server:
+## Prerequisites
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Node.js 22+ (tested on Node 24)
+- Docker Desktop (for `docker-compose.yml`), **or** the built-in local PostgreSQL runner (`npm run db:local`)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## VS Code Quick Start
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Open the project folder in VS Code (`code .`).
+2. Copy `.env.example` to `.env` and fill in `ROOT_ADMIN_EMAIL`, `ROOT_ADMIN_PASSWORD`, and `SESSION_SECRET`:
+   ```bash
+   cp .env.example .env
+   ```
+3. Install dependencies:
+   ```bash
+   npm install
+   ```
+4. Start PostgreSQL in a VS Code Terminal (`Ctrl+\``):
+   - **Option A (Docker):**
+     ```bash
+     docker compose up -d
+     ```
+   - **Option B (Local PostgreSQL binary via `embedded-postgres`, no Docker required):**
+     ```bash
+     npm run db:local
+     ```
+     Keep that terminal open while developing.
+5. Run database migrations and seed the database in a second VS Code Terminal:
+   ```bash
+   npm run db:migrate:deploy
+   npm run db:seed
+   ```
+   > Save the one-time passwords printed once for the QuantumQ demo users (`Dhilip Kumar`, `Aakash`, `Chithritha`).
+6. Start the Next.js dev server:
+   ```bash
+   npm run dev
+   ```
+7. Open [http://localhost:3000](http://localhost:3000) in your browser (or check `/health`).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Useful Commands
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run typecheck` — Run TypeScript compiler checks
+- `npm run lint` — Run ESLint
+- `npm run format:check` — Verify Prettier formatting
+- `npm test` — Run Vitest unit & tenant-isolation integration tests
+- `npm run test:e2e` — Run Playwright end-to-end tests
+- `npm run db:reset` — Reset database, re-apply migrations, and re-run seed
