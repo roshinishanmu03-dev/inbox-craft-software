@@ -1,0 +1,12 @@
+.git
+.gitignore
+.next
+.local-pg
+node_modules
+test-results
+playwright-report
+blob-report
+.env
+.env*.local
+npm-debug.log*
+tsconfig.tsbuildinfo

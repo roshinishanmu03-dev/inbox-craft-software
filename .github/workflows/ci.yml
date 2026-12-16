@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: inbox_craft
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/inbox_craft?schema=public
+      SESSION_SECRET: ci-test-session-secret-minimum-32-chars-long
+      ROOT_ADMIN_EMAIL: roshini@inboxcraft.io
+      ROOT_ADMIN_PASSWORD: ChangeMe!RootAdmin2026
+      ROOT_ADMIN_NAME: Roshini Shanmugam
+      APP_URL: http://localhost:3000
+      INACTIVITY_TIMEOUT_MINUTES: 30
+      ENABLE_DEV_MAILBOX: "true"
+      RESEND_WEBHOOK_SECRET: whsec_test_secret_12345
+      RESEND_INBOUND_WEBHOOK_SECRET: whsec_test_secret_12345
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client & deploy migrations
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+          npm run db:seed
+
+      - name: Check formatting, types, and lint
+        run: |
+          npm run format:check
+          npm run typecheck
+          npm run lint
+
+      - name: Build production Next.js bundle
+        run: npm run build
+
+      - name: Run Vitest unit & integration tests
+        run: npm test
+
+      - name: Install Playwright Chromium browser
+        run: npx playwright install chromium --with-deps
+
+      - name: Run Playwright end-to-end suite
+        run: npm run test:e2e

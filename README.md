@@ -1,6 +1,6 @@
 # Inbox Craft
 
-Multi-tenant B2B company mail automation SaaS built with Next.js (App Router), TypeScript, PostgreSQL, Prisma, Tailwind CSS, Zod, Argon2, and Resend.
+Multi-tenant B2B company mail automation SaaS built with Next.js 16 (App Router), TypeScript, PostgreSQL, Prisma, Tailwind CSS v4, Zod, Argon2, `pg-boss`, Anthropic API, and Resend.
 
 ## Prerequisites
 
@@ -38,13 +38,22 @@ Multi-tenant B2B company mail automation SaaS built with Next.js (App Router), T
    ```bash
    npm run dev
    ```
-7. Open [http://localhost:3000](http://localhost:3000) in your browser (or check `/health`).
+7. Open [http://localhost:3000](http://localhost:3000) in your browser (health endpoint: `/health`).
 
 ## Useful Commands
 
+- `npm run build` — Build production standalone bundle
 - `npm run typecheck` — Run TypeScript compiler checks
 - `npm run lint` — Run ESLint
 - `npm run format:check` — Verify Prettier formatting
-- `npm test` — Run Vitest unit & tenant-isolation integration tests
-- `npm run test:e2e` — Run Playwright end-to-end tests
+- `npm test` — Run Vitest unit & integration tests (tenant isolation, security matrix, quotas, analytics, webhooks)
+- `npm run test:e2e` — Run Playwright end-to-end tests across all roles and mobile/desktop widths
 - `npm run db:reset` — Reset database, re-apply migrations, and re-run seed
+- `npm run db:seed:analytics` — Generate a 2,050-mail day dataset for analytics verification
+
+## Documentation & Production Deployment
+
+- Architecture & prompt-by-prompt verification log: [docs/PROGRESS.md](docs/PROGRESS.md)
+- Production deployment (Railway, Render, Docker), environment variables & PostgreSQL backups: [docs/DEPLOY.md](docs/DEPLOY.md)
+- GitHub Actions CI pipeline: [.github/workflows/ci.yml](.github/workflows/ci.yml)
+- Multi-stage production container: [Dockerfile](Dockerfile)
