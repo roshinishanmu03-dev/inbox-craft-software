@@ -88,6 +88,23 @@ test.describe.serial("Inbox Craft Prompt 1 & 2 E2E Flows", () => {
   test("ROOT_ADMIN lockout after 3 wrong attempts, first-login TOTP enrollment, recovery codes, and new-device alert", async ({
     page,
   }) => {
+    const rootUser = await prisma.user.findUniqueOrThrow({
+      where: { email: ROOT_EMAIL.toLowerCase() },
+      select: { id: true },
+    });
+    await prisma.recoveryCode.deleteMany({
+      where: { userId: rootUser.id },
+    });
+    await prisma.user.update({
+      where: { email: ROOT_EMAIL.toLowerCase() },
+      data: {
+        totpSecret: null,
+        totpEnabled: false,
+        failedLoginAttempts: 0,
+        lockedUntil: null,
+      },
+    });
+
     // Attempt 3 wrong passwords -> locks for 15 min (HTTP 423)
     await page.goto("/login");
     for (let i = 0; i < 3; i++) {
@@ -165,6 +182,8 @@ test.describe.serial("Inbox Craft Prompt 1 & 2 E2E Flows", () => {
     await page.getByTestId("totp-input").fill(rootRecoveryCodes[0]!);
     await page.getByTestId("totp-submit").click();
     await expect(page).toHaveURL(/\/root$/);
+
+    await prisma.company.deleteMany({ where: { slug: "nebula-works" } });
 
     // Create company Nebula Works
     await page.getByTestId("create-company-name").fill("Nebula Works");

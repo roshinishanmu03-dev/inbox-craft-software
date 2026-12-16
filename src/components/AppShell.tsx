@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { SessionMonitor } from "@/components/SessionMonitor";
@@ -31,11 +30,11 @@ export function AppShell({
   homeHref,
   children,
 }: AppShellProps) {
-  const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notificationItems, setNotificationItems] = useState<NotificationItem[]>([]);
   const [notificationCount, setNotificationCount] = useState(0);
+  const [unreadCrCount, setUnreadCrCount] = useState(0);
   const notificationsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,11 +42,23 @@ export function AppShell({
 
     async function refreshNotifications() {
       try {
-        const res = await fetch("/api/notifications", { cache: "no-store" });
+        const [notificationsRes, changeRequestsRes] = await Promise.all([
+          fetch("/api/notifications", { cache: "no-store" }),
+          userRole === "ROOT_ADMIN"
+            ? Promise.resolve(null)
+            : fetch("/api/change-requests?summary=1", { cache: "no-store" }),
+        ]);
+        const res = notificationsRes;
         const data = res.ok ? await res.json() : null;
         if (!cancelled && data) {
           setNotificationItems(Array.isArray(data.items) ? data.items : []);
           setNotificationCount(typeof data.count === "number" ? data.count : 0);
+        }
+        if (!cancelled && changeRequestsRes) {
+          const changeRequestData = changeRequestsRes.ok ? await changeRequestsRes.json() : null;
+          setUnreadCrCount(
+            typeof changeRequestData?.unreadCount === "number" ? changeRequestData.unreadCount : 0,
+          );
         }
       } catch {
         // Keep the last notification state during transient network failures.
@@ -78,8 +89,7 @@ export function AppShell({
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
-      router.replace("/login?reason=signed_out");
-      router.refresh();
+      window.location.assign("/login?reason=signed_out");
     }
   }
 
@@ -189,6 +199,14 @@ export function AppShell({
                 data-testid="nav-change-requests"
               >
                 <span>Change requests</span>
+                {unreadCrCount > 0 ? (
+                  <span
+                    className="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold bg-[var(--warning)] text-black"
+                    data-testid="change-request-badge"
+                  >
+                    {unreadCrCount}
+                  </span>
+                ) : null}
               </Link>
             ) : null}
             <ThemeToggle />

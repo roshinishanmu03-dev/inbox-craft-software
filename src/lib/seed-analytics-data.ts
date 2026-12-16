@@ -46,6 +46,13 @@ export async function seedAnalyticsDataset(
     throw new Error(`No active users found for company ${options.companyId}`);
   }
 
+  await prisma.mail.deleteMany({
+    where: {
+      companyId: options.companyId,
+      id: { startsWith: "seedm_" },
+    },
+  });
+
   const suffix = crypto.randomBytes(3).toString("hex");
   const nowMs = Date.now();
   const middayMs = new Date(`${targetDate}T12:00:00.000Z`).getTime();
